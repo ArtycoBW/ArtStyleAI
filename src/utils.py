@@ -2,7 +2,6 @@ import os
 import random
 from typing import Dict, Iterable
 
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
@@ -31,6 +30,8 @@ def denormalize_image(
 
 
 def plot_training_curves(history: Dict[str, Iterable[float]], save_path: str):
+    import matplotlib.pyplot as plt
+
     ensure_dir(os.path.dirname(save_path) or ".")
     epochs = range(1, len(history["train_loss"]) + 1)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
