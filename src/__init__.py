@@ -54,6 +54,13 @@ __all__ = [
     "rank_misclassifications",
     "save_classification_report",
     "summarize_classifier_evaluation",
+    "apply_style_transfer",
+    "build_demo",
+    "classify_style",
+    "get_model_status",
+    "get_style_samples",
+    "launch",
+    "list_available_examples",
 ]
 
 _EXPORT_MAP = {
@@ -112,6 +119,13 @@ _EXPORT_MAP = {
     "rank_misclassifications": ("src.evaluation", "rank_misclassifications"),
     "save_classification_report": ("src.evaluation", "save_classification_report"),
     "summarize_classifier_evaluation": ("src.evaluation", "summarize_classifier_evaluation"),
+    "apply_style_transfer": ("src.webapp", "apply_style_transfer"),
+    "build_demo": ("src.webapp", "build_demo"),
+    "classify_style": ("src.webapp", "classify_style"),
+    "get_model_status": ("src.webapp", "get_model_status"),
+    "get_style_samples": ("src.webapp", "get_style_samples"),
+    "launch": ("src.webapp", "launch"),
+    "list_available_examples": ("src.webapp", "list_available_examples"),
 }
 
 
