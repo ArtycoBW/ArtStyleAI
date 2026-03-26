@@ -43,6 +43,17 @@ __all__ = [
     "plot_style_samples_grid",
     "run_eda",
     "suggest_imbalance_strategy",
+    "collect_predictions",
+    "compute_classification_report",
+    "compute_confusion_matrix",
+    "compute_ssim",
+    "create_error_gallery",
+    "create_nst_gallery",
+    "evaluate_nst_results",
+    "plot_confusion_matrix",
+    "rank_misclassifications",
+    "save_classification_report",
+    "summarize_classifier_evaluation",
 ]
 
 _EXPORT_MAP = {
@@ -90,6 +101,17 @@ _EXPORT_MAP = {
     "plot_style_samples_grid": ("src.eda", "plot_style_samples_grid"),
     "run_eda": ("src.eda", "run_eda"),
     "suggest_imbalance_strategy": ("src.eda", "suggest_imbalance_strategy"),
+    "collect_predictions": ("src.evaluation", "collect_predictions"),
+    "compute_classification_report": ("src.evaluation", "compute_classification_report"),
+    "compute_confusion_matrix": ("src.evaluation", "compute_confusion_matrix"),
+    "compute_ssim": ("src.evaluation", "compute_ssim"),
+    "create_error_gallery": ("src.evaluation", "create_error_gallery"),
+    "create_nst_gallery": ("src.evaluation", "create_nst_gallery"),
+    "evaluate_nst_results": ("src.evaluation", "evaluate_nst_results"),
+    "plot_confusion_matrix": ("src.evaluation", "plot_confusion_matrix"),
+    "rank_misclassifications": ("src.evaluation", "rank_misclassifications"),
+    "save_classification_report": ("src.evaluation", "save_classification_report"),
+    "summarize_classifier_evaluation": ("src.evaluation", "summarize_classifier_evaluation"),
 }
 
 
