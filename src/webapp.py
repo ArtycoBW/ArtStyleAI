@@ -1,13 +1,14 @@
 import os
 import tempfile
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence
 
 import gradio as gr
 import torch
 from PIL import Image
 from torchvision import transforms
 
+from .hub import describe_model_source, resolve_model_path
 from .model import get_classifier
 from .nst import get_default_device, run_style_transfer, tensor_to_pil
 
@@ -24,6 +25,7 @@ STYLES = [
 DEVICE = get_default_device()
 MODEL_PATH = os.getenv("ARTSTYLE_MODEL_PATH", "models/classifier_best.pth")
 DEFAULT_STEPS = 200
+APP_THEME = gr.themes.Soft()
 
 VAL_TRANSFORM = transforms.Compose(
     [
@@ -72,10 +74,11 @@ def load_classifier(
     device: str = DEVICE,
     num_classes: int = len(STYLES),
 ):
-    if not os.path.exists(model_path):
+    resolved_model_path = resolve_model_path(local_path=model_path)
+    if not resolved_model_path:
         return None
     model = get_classifier(num_classes=num_classes, freeze_backbone=False)
-    state_dict = torch.load(model_path, map_location=device)
+    state_dict = torch.load(resolved_model_path, map_location=device)
     model.load_state_dict(state_dict)
     model.eval().to(device)
     return model
@@ -84,10 +87,23 @@ def load_classifier(
 CLASSIFIER = load_classifier()
 
 
+def ensure_classifier_loaded():
+    global CLASSIFIER
+    if CLASSIFIER is None:
+        CLASSIFIER = load_classifier()
+    return CLASSIFIER
+
+
 def get_model_status(model_path: str = MODEL_PATH) -> str:
-    if os.path.exists(model_path):
-        return f"Classifier loaded from `{model_path}`"
-    return f"Classifier weights not found at `{model_path}`"
+    source = describe_model_source(local_path=model_path)
+    if source.startswith("local:"):
+        return f"Classifier source: `{source[6:]}`"
+    if source.startswith("hub:"):
+        return f"Classifier source: `{source[4:]}`"
+    return (
+        "Classifier weights not found. "
+        "Use `ARTSTYLE_MODEL_PATH` or set `ARTSTYLE_HF_REPO_ID` and `ARTSTYLE_HF_FILENAME`."
+    )
 
 
 def classify_style(image: Optional[Image.Image]):
@@ -98,7 +114,7 @@ def classify_style(image: Optional[Image.Image]):
 
     tensor = VAL_TRANSFORM(image.convert("RGB")).unsqueeze(0).to(DEVICE)
     with torch.no_grad():
-        logits = CLASSIFIER(tensor)
+        logits = classifier(tensor)
         probabilities = torch.softmax(logits, dim=1)[0]
     return {STYLES[index]: float(probabilities[index]) for index in range(len(STYLES))}
 
@@ -111,7 +127,7 @@ def apply_style_transfer(
     if content_img is None:
         raise gr.Error("Загрузите изображение для переноса стиля")
 
-    style_path = STYLE_SAMPLES.get(style_name)
+    style_path = get_style_samples().get(style_name)
     if not style_path or not os.path.exists(style_path):
         raise gr.Error(f"Образец стиля не найден: {style_name}")
 
@@ -136,7 +152,7 @@ def build_demo():
     examples = list_available_examples()
     model_status = get_model_status()
 
-    with gr.Blocks(title="ArtStyle AI", theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(title="ArtStyle AI") as demo:
         gr.Markdown(
             "# ArtStyle AI\n"
             "Классификация художественного стиля и перенос стиля на ваше изображение."
@@ -180,7 +196,7 @@ demo = build_demo()
 
 
 def launch():
-    demo.launch()
+    demo.launch(theme=APP_THEME)
 
 
 if __name__ == "__main__":
